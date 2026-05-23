@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { View, ActivityIndicator } from "react-native";
 import { auth } from "./src/services/firebase";
 import { onAuthStateChanged } from "firebase/auth";
+import { setApiAuth } from "./src/api/client";
 import LoginScreen from "./src/screens/LoginScreen";
 import FeedScreen from "./src/screens/FeedScreen";
 import ProfileScreen from "./src/screens/ProfileScreen";
@@ -54,7 +55,16 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => { setUser(u); setLoading(false); });
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      if (u) {
+        const token = await u.getIdToken();
+        setApiAuth({ token, devUser: { uid: u.uid, email: u.email, displayName: u.displayName } });
+      } else {
+        setApiAuth({ token: null });
+      }
+      setLoading(false);
+    });
     return unsub;
   }, []);
 

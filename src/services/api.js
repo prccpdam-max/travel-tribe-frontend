@@ -95,6 +95,11 @@ export const notificationsAPI = {
   getCount: () => api.get('/notifications/count'),
 };
 
+// ---- AI ----
+export const aiAPI = {
+  chat: (messages) => api.post('/ai/chat', { messages }),
+};
+
 // ---- Users ----
 export const usersAPI = {
   getProfile: (username) => api.get(`/users/${username}`),

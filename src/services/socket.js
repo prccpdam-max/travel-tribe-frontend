@@ -6,8 +6,8 @@ const SOCKET_URL = process.env.EXPO_PUBLIC_API_URL?.replace('/api', '') || 'http
 
 let socket = null;
 
-export const connectSocket = async () => {
-  const token = await SecureStore.getItemAsync('auth_token');
+export const connectSocket = async (firebaseToken = null) => {
+  const token = firebaseToken || await SecureStore.getItemAsync('auth_token');
   if (!token) return null;
 
   socket = io(SOCKET_URL, {

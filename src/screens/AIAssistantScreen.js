@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Modal } from "react-native";
+import { aiAPI } from "../services/api";
 
 const FREE_LIMIT = 5;
 
@@ -40,21 +41,9 @@ export default function AIAssistantScreen() {
     setUsageCount(c => c + 1);
 
     try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 1000,
-          system: "You are an expert AI Travel Assistant for Travel Tribe app. You help users plan trips, recommend hotels, restaurants, attractions, translate languages, and answer travel questions. Be friendly, concise, and helpful. Format responses clearly with bullet points when listing items.",
-          messages: [
-            ...messages.filter(m => m.role !== "assistant" || m.id === 1).map(m => ({ role: m.role, content: m.text })),
-            { role: "user", content: userText }
-          ]
-        })
-      });
-      const data = await response.json();
-      const reply = data.content?.[0]?.text || "Sorry, I could not process that request.";
+      const history = messages.map(m => ({ role: m.role, content: m.text }));
+      const res = await aiAPI.chat([...history, { role: "user", content: userText }]);
+      const reply = res.data?.reply || res.data?.content || "Sorry, I could not process that request.";
       setMessages(m => [...m, { id: Date.now() + 1, role: "assistant", text: reply }]);
     } catch (e) {
       setMessages(m => [...m, { id: Date.now() + 1, role: "assistant", text: "Sorry, something went wrong. Please try again." }]);
